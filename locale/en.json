@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Project prompts and prompt library",
+    "description": "Saves a default prompt for each workspace, places it in the composer when a new conversation starts, and stores reusable prompts in a Prompt library reached from the top of the sidebar. Set the workspace prompt from the Project prompt bar above the New Session composer. Prompts are kept on this machine in ~/.dsh/prompt-shelf/state.json."
+  }
+}

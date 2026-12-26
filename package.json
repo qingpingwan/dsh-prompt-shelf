@@ -1,0 +1,51 @@
+{
+  "name": "prompt-shelf",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Per-workspace default prompts and a reusable prompt library.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qingpingwan/dsh-prompt-shelf.git"
+  },
+  "homepage": "https://github.com/qingpingwan/dsh-prompt-shelf#readme",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "prompt",
+    "prompt-library",
+    "workspace"
+  ],
+  "engines": {
+    "dsh": ">=0.2.2-rc.1 <0.3.0-0"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  }
+}
