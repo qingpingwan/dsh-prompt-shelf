@@ -57,6 +57,7 @@ window.__ModuleLoader__.load({
       fromLibrary: 'Pick from the prompt library',
       libraryEmpty: 'The prompt library is empty. Add prompts from Prompt library in the sidebar.',
       fill: 'Use prompt',
+      newSessionHint: 'A workspace keeps one reusable New Session draft: starting another new conversation returns to it. Send or clear the current draft to get a fresh one.',
       libraryLoadFailed: 'Could not load the prompt library.',
       confirmCopy: 'Copy “{title}”',
       confirmEdit: 'Edit “{title}”',
@@ -75,6 +76,32 @@ window.__ModuleLoader__.load({
       errInvalidName: 'The name cannot be saved: it is empty or too long.',
       savedStatus: 'Saved',
       deletedStatus: 'Deleted',
+      tags: 'Tags',
+      tagsPlaceholder: 'Comma-separated, e.g. coding, review',
+      allTags: 'All',
+      noTagMatches: 'No prompts carry this tag.',
+      clickTitleToCopy: 'Click the title to copy this prompt',
+      copyTitle: 'Copy “{title}”',
+      autoFill: 'Auto-fill',
+      autoFillOn: 'Auto-fill on',
+      autoFillHint: 'Automatically place the default prompt in the composer of every new conversation in this workspace.',
+      autoFillEnabledStatus: 'Auto-fill enabled',
+      autoFillDisabledStatus: 'Auto-fill disabled',
+      hideBar: 'Hide',
+      hideBarHint: 'Hide the Project prompt bar on new conversations in this workspace (auto-fill keeps working); restore it from the icon at the top right of the New Session page.',
+      restoreBar: 'Show Project prompt',
+      restoreBarHint: 'Show the Project prompt bar again on new conversations in this workspace.',
+      prefsFailed: 'Could not save the setting.',
+      errInvalidPrefs: 'The setting could not be saved.',
+      pickerOpen: 'Insert from prompt library',
+      pickerTitle: 'Prompt library',
+      pickerHint: 'Click a prompt to insert it at the caret, or at the end of the composer.',
+      pickerSearch: 'Search prompts…',
+      pickerNoMatch: 'No matching prompts.',
+      pickerBusy: 'The composer is busy; try again in a moment.',
+      inserted: 'Inserted',
+      insertFailed: 'Insert failed',
+      insertAria: 'Insert “{title}” into the composer',
     };
 
     const zh = {
@@ -120,6 +147,7 @@ window.__ModuleLoader__.load({
       fromLibrary: '从 Prompt 仓库选用',
       libraryEmpty: 'Prompt 仓库中还没有内容，可在左侧「Prompt 仓库」中添加。',
       fill: '填入',
+      newSessionHint: '每个工作区只保留一个可复用的「新会话」草稿：再次新建会回到同一个新会话。发送或清空当前草稿后，下一个新会话才会重新自动填入。',
       libraryLoadFailed: '读取 Prompt 仓库失败。',
       confirmCopy: '复制「{title}」',
       confirmEdit: '编辑「{title}」',
@@ -138,6 +166,32 @@ window.__ModuleLoader__.load({
       errInvalidName: '名称不能为空或过长，无法保存。',
       savedStatus: '已保存',
       deletedStatus: '已删除',
+      tags: '标签',
+      tagsPlaceholder: '用逗号分隔，例如：编码, 审查',
+      allTags: '全部',
+      noTagMatches: '没有带这个标签的 Prompt。',
+      clickTitleToCopy: '点击标题即可复制这条 Prompt',
+      copyTitle: '复制「{title}」',
+      autoFill: '自动填入',
+      autoFillOn: '自动填入已开启',
+      autoFillHint: '开启后，此工作区每次新建对话都会自动把默认 Prompt 填入输入框，无需手动点击。',
+      autoFillEnabledStatus: '已开启自动填入',
+      autoFillDisabledStatus: '已关闭自动填入',
+      hideBar: '隐藏',
+      hideBarHint: '隐藏此工作区新对话中的项目 Prompt 栏（不影响自动填入）；可在新对话主页右上角的图标处恢复显示。',
+      restoreBar: '恢复显示项目 Prompt',
+      restoreBarHint: '重新在此工作区的新对话中显示项目 Prompt 栏。',
+      prefsFailed: '保存设置失败。',
+      errInvalidPrefs: '设置无法保存。',
+      pickerOpen: '从 Prompt 仓库插入',
+      pickerTitle: 'Prompt 仓库',
+      pickerHint: '点击 Prompt 即插入到光标处；无光标时追加到输入框末尾。',
+      pickerSearch: '搜索 Prompt…',
+      pickerNoMatch: '没有匹配的 Prompt。',
+      pickerBusy: '输入框正忙，请稍后再试。',
+      inserted: '已插入',
+      insertFailed: '插入失败',
+      insertAria: '将「{title}」插入输入框',
     };
 
     const CSS = `
@@ -200,6 +254,8 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
 .dps-picks{display:flex;flex-direction:column;gap:6px}
 .dps-pick{box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:8px 10px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-sm,8px);background:transparent;color:var(--dsw-alias-label-primary);font:inherit;text-align:left;cursor:pointer}
 .dps-pick-title{font-size:13px;font-weight:500;line-height:20px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dps-pick .dps-tags{max-width:100%}
+.dps-pick .dps-tag{pointer-events:none}
 .dps-pick-text{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .dps-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 @media (max-width:600px){
@@ -211,18 +267,88 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
   .dps-card-actions{margin-left:auto}
 }
 .dps-textarea.dps-textarea-small{min-height:72px}
+.dps-title-btn{box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;max-width:100%;margin:0;padding:2px 4px;border:0;border-radius:var(--dsw-radius-sm,8px);background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:14px;font-weight:500;line-height:22px;text-align:left;cursor:pointer}
+.dps-title-btn>span{min-width:0;overflow-wrap:anywhere}
+.dps-title-btn svg{flex:none;color:var(--dsw-alias-label-tertiary)}
+.dps-title-btn:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:2px}
+.dps-title-btn:active{background:var(--dsw-alias-interactive-bg-active)}
+@media (hover:hover){.dps-title-btn:hover{background:var(--dsw-alias-interactive-bg-hover)}.dps-title-btn:hover svg{color:var(--dsw-alias-label-secondary)}}
+.dps-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.dps-tag{display:inline-flex;align-items:center;max-width:180px;padding:1px 8px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:999px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:18px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dps-filter{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 14px}
+.dps-filter-btn{box-sizing:border-box;display:inline-flex;align-items:center;padding:2px 10px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:999px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;line-height:18px;cursor:pointer}
+.dps-filter-btn:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:2px}
+@media (hover:hover){.dps-filter-btn:hover{background:var(--dsw-alias-interactive-bg-hover)}}
+.dps-filter-btn[aria-pressed="true"]{border-color:transparent;background:var(--dsw-alias-button-primary-fill,var(--dsw-alias-brand-primary));color:var(--dsw-alias-label-primary-foreground,var(--dsw-alias-label-on-color))}
+.dps-btn-active{border-color:transparent;background:var(--dsw-alias-interactive-bg-active);color:var(--dsw-alias-state-business-primary,var(--dsw-alias-brand-primary))}
+.dps-hero-restore{box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 8px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-sm,8px);background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;line-height:18px;white-space:nowrap;cursor:pointer}
+.dps-hero-restore:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:2px}
+@media (hover:hover){.dps-hero-restore:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}}
+.dps-hero-restore:active{background:var(--dsw-alias-interactive-bg-active)}
+.dps-hero-error{font-size:11px;line-height:16px;color:var(--dsw-alias-state-error-primary);white-space:nowrap}
+.dps-fab{box-sizing:border-box;flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:999px;background:var(--dsw-specific-selector,var(--dsw-alias-interactive-bg-hover));color:var(--dsw-alias-label-primary);cursor:pointer}
+.dps-fab:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:2px}
+.dps-fab[aria-expanded="true"]{color:var(--dsw-alias-state-business-primary,var(--dsw-alias-brand-primary));background:var(--dsw-alias-interactive-bg-active)}
+@media (hover:hover){.dps-fab:hover{background:var(--dsw-alias-interactive-bg-hover)}}
+.dps-fab:active{background:var(--dsw-alias-interactive-bg-active)}
+.dps-pop{position:fixed;z-index:1000;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;border:0.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-panel,20px);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);box-shadow:var(--dsw-elevation-prominent,var(--dsw-shadow-lv3));animation:dps-pop-in .14s ease-out;--dsh-scrollbar-thumb:var(--dsw-alias-scrollbar-bg-l2);--dsh-scrollbar-thumb-hover:var(--dsw-alias-scrollbar-hover-l2)}
+@keyframes dps-pop-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.dps-pop{animation:none}}
+.dps-pop-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 0 16px}
+.dps-pop-title{margin:0;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;line-height:20px}
+.dps-pop-hint{margin:2px 0 0;padding:0 16px;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary)}
+.dps-pop-search{box-sizing:border-box;width:calc(100% - 32px);margin:10px 16px 0;padding:6px 10px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-sm,8px);background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;line-height:18px}
+.dps-pop-search::placeholder{color:var(--dsw-alias-label-tertiary)}
+.dps-pop-search:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:1px}
+.dps-pop-tags{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px 0}
+.dps-pop-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin:0;padding:10px 10px 12px;list-style:none;scrollbar-width:thin;scrollbar-color:var(--dsw-alias-scrollbar-bg-l2) transparent}
+.dps-pop-list::-webkit-scrollbar{width:8px}
+.dps-pop-list::-webkit-scrollbar-track{background:transparent;margin:4px}
+.dps-pop-list::-webkit-scrollbar-thumb{border-radius:4px;background:var(--dsw-alias-scrollbar-bg-l2)}
+.dps-pop-list::-webkit-scrollbar-thumb:hover{background:var(--dsw-alias-scrollbar-hover-l2)}
+.dps-pop-item{box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;padding:8px 10px;border:0;border-radius:var(--dsw-radius-sm,8px);background:transparent;color:var(--dsw-alias-label-primary);font:inherit;text-align:left;cursor:pointer}
+.dps-pop-item:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:-2px}
+@media (hover:hover){.dps-pop-item:hover{background:var(--dsw-alias-interactive-bg-hover)}}
+.dps-pop-item:active{background:var(--dsw-alias-interactive-bg-active)}
+.dps-pop-item-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0}
+.dps-pop-item-title{min-width:0;font-size:13px;font-weight:500;line-height:20px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dps-pop-item-text{margin:0;max-width:100%;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.dps-pop-flash{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:16px;color:var(--dsw-alias-state-success-primary,var(--dsw-alias-state-business-primary))}
+.dps-pop-flash-bad{color:var(--dsw-alias-state-error-primary)}
+.dps-pop-empty{margin:0;padding:20px 16px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);text-align:center}
+.dps-pop .dps-tags{max-width:100%}
+.dps-pop .dps-tag{pointer-events:none}
 `;
 
     const API_PATH = 'api/prompt-shelf/state';
     const MAX_TITLE = 200;
     const MAX_CONTENT = 200000;
+    const MAX_TAGS = 12;
+    const MAX_TAG_CHARS = 40;
+
+    function parseTags(text) {
+      const seen = new Set();
+      const tags = [];
+      for (const raw of String(text).split(/[,，、;；\n]/)) {
+        if (tags.length >= MAX_TAGS) break;
+        const tag = raw.trim().slice(0, MAX_TAG_CHARS);
+        if (tag === '' || seen.has(tag)) continue;
+        seen.add(tag);
+        tags.push(tag);
+      }
+      return tags;
+    }
+
+    function tagsOf(entry) {
+      return Array.isArray(entry?.tags) ? entry.tags : [];
+    }
 
     function messageOf(error) {
       return error instanceof Error ? error.message : String(error);
     }
 
     function createShelfStore() {
-      let snapshot = { loaded: false, status: 'idle', workspacePrompts: {}, library: [], error: null };
+      let snapshot = { loaded: false, status: 'idle', workspacePrompts: {}, workspacePrefs: {}, library: [], error: null };
       const listeners = new Set();
       let loadPromise = null;
       let mutationChain = Promise.resolve();
@@ -239,6 +365,7 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
           loaded: true,
           status: 'ready',
           workspacePrompts: state?.workspacePrompts ?? {},
+          workspacePrefs: state?.workspacePrefs ?? {},
           library: Array.isArray(state?.library) ? state.library : [],
           error: null,
         });
@@ -284,10 +411,16 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
         replace({ ...snapshot, loaded: false, status: 'idle', error: null });
         return ensureLoaded();
       };
-      const refresh = async () => {
-        const result = await request({ method: 'GET' });
-        if (result.ok) adopt(result.state);
-        return result;
+      const refresh = () => {
+        // GETs join the same chain as mutations so a tab-focus refresh can
+        // never publish state older than an in-flight save.
+        const run = mutationChain.then(async () => {
+          const result = await request({ method: 'GET' });
+          if (result.ok) adopt(result.state);
+          return result;
+        });
+        mutationChain = run.catch(() => {});
+        return run;
       };
       // Mutations run one at a time and publish their own response in order, so
       // a slow earlier write can never overwrite a newer one on screen.
@@ -314,8 +447,9 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
         refresh,
         retry,
         setWorkspacePrompt: (workspaceId, prompt) => mutate({ action: 'set-workspace-prompt', workspaceId, prompt }),
-        addPrompt: (title, content) => mutate({ action: 'add-prompt', title, content }),
-        updatePrompt: (id, title, content) => mutate({ action: 'update-prompt', id, title, content }),
+        setWorkspacePrefs: (workspaceId, prefs) => mutate({ action: 'set-workspace-prefs', workspaceId, ...prefs }),
+        addPrompt: (title, content, tags) => mutate({ action: 'add-prompt', title, content, tags }),
+        updatePrompt: (id, title, content, tags) => mutate({ action: 'update-prompt', id, title, content, tags }),
         deletePrompt: (id) => mutate({ action: 'delete-prompt', id }),
       };
     }
@@ -403,6 +537,34 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
       },
         h('path', { d: 'M7 4.2h10a1 1 0 0 1 1 1V20l-6-3.5L6 20V5.2a1 1 0 0 1 1-1Z' }),
         h('path', { d: 'M9.4 9h5.2M9.4 12.2h3.4' }));
+    }
+
+    function CopyGlyph({ size = 14 }) {
+      return h('svg', {
+        width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+        strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: 'false',
+      },
+        h('rect', { x: 9, y: 9, width: 11, height: 11, rx: 2 }),
+        h('path', { d: 'M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1' }));
+    }
+
+    function EyeGlyph({ size = 15 }) {
+      return h('svg', {
+        width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+        strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: 'false',
+      },
+        h('path', { d: 'M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z' }),
+        h('circle', { cx: 12, cy: 12, r: 2.6 }));
+    }
+
+    function EyeOffGlyph({ size = 14 }) {
+      return h('svg', {
+        width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+        strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: 'false',
+      },
+        h('path', { d: 'M4 4l16 16' }),
+        h('path', { d: 'M10.6 6.1A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a17.4 17.4 0 0 1-2.7 3.4M6.6 6.9A16.8 16.8 0 0 0 2.5 12S6 18 12 18a9.5 9.5 0 0 0 3.5-.7' }),
+        h('path', { d: 'M9.9 10.2a2.8 2.8 0 0 0 3.9 3.9' }));
     }
 
     function useDialog(open, onClose, initialFocusRef) {
@@ -512,19 +674,22 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
         case 'invalid-prompt': return t('errInvalidPrompt')
         case 'title-content-required': return t('missingFields')
         case 'invalid-name': return t('errInvalidName')
+        case 'invalid-prefs': return t('errInvalidPrefs')
         default: return fallback
       }
     }
 
     function PromptFormModal({ t, item, onClose }) {
       const editing = item !== undefined;
+      const initialTags = tagsOf(item).join(', ');
       const [title, setTitle] = useState(item?.title ?? '');
       const [content, setContent] = useState(item?.content ?? '');
+      const [tagsText, setTagsText] = useState(initialTags);
       const [saving, setSaving] = useState(false);
       const [error, setError] = useState(null);
       const [confirmDiscard, setConfirmDiscard] = useState(false);
       const titleRef = useRef(null);
-      const dirty = title !== (item?.title ?? '') || content !== (item?.content ?? '');
+      const dirty = title !== (item?.title ?? '') || content !== (item?.content ?? '') || tagsText !== initialTags;
 
       const submit = async (event) => {
         event?.preventDefault?.();
@@ -535,9 +700,10 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
         }
         setSaving(true);
         setError(null);
+        const tags = parseTags(tagsText);
         const result = editing
-          ? await store.updatePrompt(item.id, title.trim(), content)
-          : await store.addPrompt(title.trim(), content);
+          ? await store.updatePrompt(item.id, title.trim(), content, tags)
+          : await store.addPrompt(title.trim(), content, tags);
         setSaving(false);
         if (result.ok) onClose('saved');
         else setError(errorText(t, result, t('saveFailed')));
@@ -566,7 +732,13 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
                 onClick: () => { onClose() },
               }, t('discard')))
             : h('span', { className: 'dps-foot-group' },
-              h('button', { type: 'button', className: 'dps-btn', onClick: () => { onClose() } }, t('cancel')),
+              h('button', {
+                type: 'button', className: 'dps-btn',
+                onClick: () => {
+                  if (dirty && !saving) setConfirmDiscard(true);
+                  else onClose();
+                },
+              }, t('cancel')),
               h('button', {
                 type: 'submit', form: 'dps-prompt-form', className: 'dps-btn dps-btn-primary',
                 disabled: saving || title.trim() === '' || content.trim() === '',
@@ -586,6 +758,14 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
               id: 'dps-prompt-content', className: 'dps-textarea', value: content,
               maxLength: MAX_CONTENT, placeholder: t('contentPlaceholder'), spellCheck: false,
               onChange: (event) => { setContent(event.target.value) },
+            })),
+          h('div', { className: 'dps-field' },
+            h('label', { className: 'dps-label', htmlFor: 'dps-prompt-tags' }, t('tags')),
+            h('input', {
+              id: 'dps-prompt-tags', className: 'dps-input', type: 'text',
+              value: tagsText, maxLength: MAX_TAGS * (MAX_TAG_CHARS + 2),
+              placeholder: t('tagsPlaceholder'), autoComplete: 'off',
+              onChange: (event) => { setTagsText(event.target.value) },
             })),
           error ? h('p', { className: 'dps-error', role: 'alert' }, error) : null));
     }
@@ -621,12 +801,19 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
     function WorkspacePromptModal({ t, workspace, stored, onClose }) {
       const [value, setValue] = useState(stored);
       const [saving, setSaving] = useState(false);
+      const [prefSaving, setPrefSaving] = useState(false);
       const [error, setError] = useState(null);
       const [confirmClear, setConfirmClear] = useState(false);
       const [confirmDiscard, setConfirmDiscard] = useState(false);
+      const [prefStatus, setPrefStatus] = useState('');
+      // Set when the discard confirmation was raised by Hide: confirming then
+      // hides the bar instead of merely closing the modal.
+      const hideOnDiscardRef = useRef(false);
       const textareaRef = useRef(null);
       const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot);
       const library = snapshot.library;
+      const prefs = snapshot.workspacePrefs[workspace.workspaceId] ?? {};
+      const autoFill = prefs.autoFill === true;
       const dirty = value !== stored;
 
       const save = async (next) => {
@@ -637,6 +824,18 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
         setSaving(false);
         if (result.ok) onClose('saved');
         else setError(errorText(t, result, t('saveFailed')));
+      };
+
+      const setPref = async (patch, closeOnSuccess) => {
+        if (prefSaving) return;
+        setPrefSaving(true);
+        setError(null);
+        const result = await store.setWorkspacePrefs(workspace.workspaceId, patch);
+        setPrefSaving(false);
+        if (result.ok) {
+          if (patch.autoFill !== undefined) setPrefStatus(patch.autoFill ? t('autoFillEnabledStatus') : t('autoFillDisabledStatus'));
+          if (closeOnSuccess) onClose();
+        } else setError(errorText(t, result, t('prefsFailed')));
       };
 
       const footer = confirmClear
@@ -655,13 +854,40 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
             `${t('unsavedTitle')} ${t('unsavedMessage')} `,
             h('button', {
               type: 'button', className: 'dps-btn', autoFocus: true,
-              onClick: () => { setConfirmDiscard(false) },
+              onClick: () => { hideOnDiscardRef.current = false; setConfirmDiscard(false) },
             }, t('keepEditing')),
             h('button', {
               type: 'button', className: 'dps-btn dps-btn-danger',
-              onClick: () => { onClose() },
+              onClick: () => {
+                const hide = hideOnDiscardRef.current;
+                hideOnDiscardRef.current = false;
+                setConfirmDiscard(false);
+                if (hide) void setPref({ hidden: true }, true);
+                else onClose();
+              },
             }, t('discard')))
           : h(Fragment, null,
+            h('button', {
+              type: 'button',
+              className: autoFill ? 'dps-btn dps-btn-active' : 'dps-btn',
+              'aria-pressed': autoFill,
+              title: t('autoFillHint'),
+              disabled: prefSaving,
+              onClick: () => { void setPref({ autoFill: !autoFill }, false) },
+            }, autoFill ? t('autoFillOn') : t('autoFill')),
+            h('button', {
+              type: 'button', className: 'dps-btn dps-btn-ghost',
+              title: t('hideBarHint'),
+              disabled: prefSaving,
+              onClick: () => {
+                // Hiding closes the modal; unsaved prompt edits go through the
+                // same discard confirmation as every other close path.
+                if (dirty && !saving) {
+                  hideOnDiscardRef.current = true;
+                  setConfirmDiscard(true);
+                } else void setPref({ hidden: true }, true);
+              },
+            }, h(EyeOffGlyph), t('hideBar')),
             stored.trim() !== ''
               ? h('button', {
                 type: 'button', className: 'dps-btn dps-btn-ghost dps-btn-danger',
@@ -669,7 +895,13 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
               }, t('clearPrompt'))
               : null,
             h('span', { className: 'dps-foot-group' },
-              h('button', { type: 'button', className: 'dps-btn', onClick: () => { onClose() } }, t('cancel')),
+              h('button', {
+                type: 'button', className: 'dps-btn',
+                onClick: () => {
+                  if (dirty && !saving) setConfirmDiscard(true);
+                  else onClose();
+                },
+              }, t('cancel')),
               h('button', {
                 type: 'button', className: 'dps-btn dps-btn-primary',
                 disabled: saving || !dirty, onClick: () => { void save(value) },
@@ -684,12 +916,13 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
         confirmClose: confirmClear
           ? () => { setConfirmClear(false) }
           : confirmDiscard
-            ? () => { setConfirmDiscard(false) }
+            ? () => { hideOnDiscardRef.current = false; setConfirmDiscard(false) }
             : dirty && !saving
               ? () => { setConfirmDiscard(true) }
               : undefined,
         footer,
       },
+        h('p', { className: 'dps-sr', role: 'status', 'aria-live': 'polite' }, prefStatus),
         h('div', { className: 'dps-field' },
           h('label', { className: 'dps-label', htmlFor: 'dps-workspace-prompt' }, t('promptContent')),
           h('textarea', {
@@ -697,6 +930,8 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
             maxLength: MAX_CONTENT, placeholder: t('promptPlaceholder'), spellCheck: false,
             onChange: (event) => { setValue(event.target.value) },
           })),
+        h('p', { className: 'dps-hint' }, t('autoFillHint')),
+        h('p', { className: 'dps-hint' }, t('newSessionHint')),
         h('div', { className: 'dps-field' },
           h('p', { className: 'dps-label' }, t('fromLibrary')),
           library.length === 0
@@ -706,8 +941,17 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
               onClick: () => { setValue(entry.content) },
             },
               h('span', { className: 'dps-pick-title' }, entry.title),
+              tagsOf(entry).length > 0
+                ? h('span', { className: 'dps-tags' }, tagsOf(entry).map(tag => h('span', { key: tag, className: 'dps-tag' }, tag)))
+                : null,
               h('span', { className: 'dps-pick-text' }, entry.content.replace(/\s+/g, ' ').trim()))))),
         error ? h('p', { className: 'dps-error', role: 'alert' }, error) : null);
+    }
+
+    /** Resolve the workspace a Session belongs to from the live workspace list. */
+    function resolveWorkspace(workspaceItems, sessionId, cwd) {
+      return workspaceItems.find(item => item.sessionIds.includes(sessionId))
+        ?? workspaceItems.find(item => item.path === cwd);
     }
 
     function NewSessionPromptBar(props) {
@@ -721,6 +965,8 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
       const workspaceItems = useWorkspaces(snapshot => snapshot.items);
       const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot);
       const [editorOpen, setEditorOpen] = useState(false);
+      const [prefSaving, setPrefSaving] = useState(false);
+      const [prefError, setPrefError] = useState(false);
       // A non-blank conversation still reads blank while its history opens; the
       // New Session affordances appear only once it is known to be blank.
       const newSession = blank && (openState === 'open' || summaryBlank === true);
@@ -732,14 +978,17 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
         void store.ensureLoaded();
       }, []);
 
-      const workspace = workspaceItems.find(item => item.sessionIds.includes(sessionId))
-        ?? workspaceItems.find(item => item.path === cwd);
+      const workspace = resolveWorkspace(workspaceItems, sessionId, cwd);
       const workspaceId = workspace?.workspaceId;
       const prompt = workspaceId !== undefined ? snapshot.workspacePrompts[workspaceId] ?? '' : '';
+      const prefs = workspaceId !== undefined ? snapshot.workspacePrefs[workspaceId] ?? {} : {};
+      const autoFill = prefs.autoFill === true;
+      // Hidden by default in every workspace: the bar appears only after the
+      // user explicitly restores it from the New Session corner control.
+      const hidden = prefs.hidden !== false;
 
       useEffect(() => {
         if (!snapshot.loaded || !newSession || workspaceId === undefined || inputActions === undefined) return;
-        if (phase !== 'plain') return;
         let handled = handledRef.current;
         if (handled !== null && handled.sessionId !== sessionId) handled = null;
         if (handled === null) {
@@ -749,23 +998,29 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
             : null;
           handledRef.current = handled;
         }
-        const markConsumed = () => {
-          const next = { sessionId, workspaceId, prompt: handled?.prompt ?? prompt, state: 'consumed' };
-          handledRef.current = next;
-          writeApplied(sessionId, next);
-        };
         // A filled draft that no longer holds our text was edited or emptied by
-        // the user: this Session is theirs from now on.
+        // the user: this Session is theirs from now on. Tracked even while
+        // auto-fill is off, so a later manual fill or toggle is not undone by
+        // a stale 'filled' record.
         if (handled !== null && handled.state === 'filled' && draft !== handled.prompt) {
-          markConsumed();
+          const consumed = { sessionId, workspaceId, prompt: handled.prompt, state: 'consumed' };
+          handledRef.current = consumed;
+          writeApplied(sessionId, consumed);
           return;
         }
+        // Auto-fill is opt-in per workspace and independent of the bar's
+        // visibility: hiding the bar only removes the UI, not the fill.
+        if (!autoFill) return;
+        if (phase !== 'plain') return;
         if (handled !== null && handled.state === 'consumed') return;
         const owned = handled !== null && handled.state === 'filled';
         // Anything else already in the composer (a restored draft, a slash
-        // command) is not ours to replace.
-        if (draft !== '' && !owned) {
-          markConsumed();
+        // command) is not ours to replace. A draft that already equals the
+        // prompt (e.g. filled before auto-fill was switched on) counts as ours.
+        if (draft !== '' && !owned && draft !== prompt) {
+          const consumed = { sessionId, workspaceId, prompt: handled?.prompt ?? prompt, state: 'consumed' };
+          handledRef.current = consumed;
+          writeApplied(sessionId, consumed);
           return;
         }
         // Clearing the setting leaves the current draft untouched.
@@ -775,7 +1030,7 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
         handledRef.current = next;
         writeApplied(sessionId, next);
         if (draft !== prompt) inputActions.setDraft(prompt);
-      }, [snapshot.loaded, newSession, workspaceId, prompt, draft, phase, sessionId, inputActions]);
+      }, [snapshot.loaded, newSession, workspaceId, prompt, draft, phase, sessionId, inputActions, autoFill]);
 
       if (!newSession) return null;
       if (!snapshot.loaded) {
@@ -787,9 +1042,28 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
             h('button', { type: 'button', className: 'dps-btn', onClick: () => { void store.retry() } }, t('retry'))));
       }
       if (workspace === undefined) return null;
+      // The hidden check runs only once the store is loaded, so a hidden
+      // workspace never flashes the bar (or the load-error retry bar) while
+      // the state request is in flight.
+      if (hidden) return null;
 
       const hasPrompt = prompt.trim() !== '';
-      const canFill = inputActions !== undefined && draft.trim() === '' && hasPrompt && !editorOpen;
+      const canFill = inputActions !== undefined && phase === 'plain' && draft.trim() === '' && hasPrompt && !editorOpen;
+
+      const hide = async () => {
+        if (prefSaving || workspaceId === undefined) return;
+        setPrefSaving(true);
+        setPrefError(false);
+        const result = await store.setWorkspacePrefs(workspaceId, { hidden: true });
+        setPrefSaving(false);
+        if (result.ok) {
+          // This bar unmounts now; hand keyboard focus to the restore chip
+          // that appears in the New Session row.
+          requestAnimationFrame(() => {
+            document.querySelector('.dps-hero-restore')?.focus();
+          });
+        } else setPrefError(true);
+      };
 
       return h(Fragment, null,
         h('div', { className: 'dps-bar' },
@@ -797,6 +1071,9 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
           hasPrompt
             ? h('span', { className: 'dps-preview', title: prompt }, prompt.replace(/\s+/g, ' ').trim())
             : h('span', { className: 'dps-preview dps-muted' }, t('noneHint')),
+          autoFill && hasPrompt
+            ? h('span', { className: 'dps-tag', title: t('autoFillHint') }, t('autoFillOn'))
+            : null,
           h('span', { className: 'dps-bar-actions' },
             canFill
               ? h('button', {
@@ -810,7 +1087,15 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
               : null,
             h('button', {
               type: 'button', className: 'dps-btn', onClick: () => { setEditorOpen(true) },
-            }, hasPrompt ? t('edit') : t('setPrompt')))),
+            }, hasPrompt ? t('edit') : t('setPrompt')),
+            h('button', {
+              type: 'button', className: 'dps-iconbtn',
+              'aria-label': t('hideBar'), title: t('hideBarHint'),
+              disabled: prefSaving, onClick: () => { void hide() },
+            }, h(EyeOffGlyph)))),
+        prefError
+          ? h('p', { className: 'dps-error', role: 'alert' }, t('prefsFailed'))
+          : null,
         editorOpen
           ? h(WorkspacePromptModal, {
             t,
@@ -821,6 +1106,252 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
           : null);
     }
 
+    /**
+     * Top-right corner of the New Session home row: a small restore control
+     * shown only while this workspace's Project prompt bar is hidden.
+     */
+    function HeroRestoreControl(props) {
+      const { t, sessionId, useSession, useSessions, useWorkspaces } = props;
+      const blank = useSession(snapshot => snapshot.blank);
+      const openState = useSession(snapshot => snapshot.openState);
+      const summaryBlank = useSessions(snapshot => snapshot.byId[sessionId]?.blank);
+      const cwd = useSessions(snapshot => snapshot.byId[sessionId]?.cwd);
+      const workspaceItems = useWorkspaces(snapshot => snapshot.items);
+      const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot);
+      const [saving, setSaving] = useState(false);
+      const [failed, setFailed] = useState(false);
+
+      useEffect(() => {
+        void store.ensureLoaded();
+      }, []);
+
+      const newSession = blank && (openState === 'open' || summaryBlank === true);
+      if (!newSession || !snapshot.loaded) return null;
+      const workspace = resolveWorkspace(workspaceItems, sessionId, cwd);
+      const workspaceId = workspace?.workspaceId;
+      if (workspaceId === undefined) return null;
+      const prefs = snapshot.workspacePrefs[workspaceId] ?? {};
+      if (prefs.hidden === false) return null;
+
+      const restore = async () => {
+        if (saving) return;
+        setSaving(true);
+        setFailed(false);
+        const result = await store.setWorkspacePrefs(workspaceId, { hidden: false });
+        setSaving(false);
+        if (result.ok) {
+          // This chip unmounts now; hand keyboard focus to the restored bar.
+          requestAnimationFrame(() => {
+            document.querySelector('.dps-bar button')?.focus();
+          });
+        } else setFailed(true);
+      };
+
+      return h(Fragment, null,
+        h('button', {
+          type: 'button', className: 'dps-hero-restore',
+          'aria-label': t('restoreBar'), title: t('restoreBarHint'),
+          disabled: saving, onClick: () => { void restore() },
+        }, h(EyeGlyph), h('span', null, t('restoreBar'))),
+        failed
+          ? h('span', { className: 'dps-hero-error', role: 'alert' }, t('prefsFailed'))
+          : null);
+    }
+
+    /**
+     * Composer-toolbar trigger + floating picker: lists the prompt library in
+     * a small panel above the composer; clicking a prompt inserts its content
+     * into the current Session's draft at the caret (or the end). The panel
+     * portals to the document body because the composer seat is the containing
+     * block for fixed-position descendants.
+     */
+    function PromptInsertPicker(props) {
+      const { t, sessionId, useInput, inputActions } = props;
+      const draft = useInput(snapshot => snapshot.draft);
+      const phase = useInput(snapshot => snapshot.phase);
+      const occurrences = useInput(snapshot => snapshot.occurrences);
+      const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot);
+      const [open, setOpen] = useState(false);
+      const [query, setQuery] = useState('');
+      const [tag, setTag] = useState(null);
+      const [flash, setFlash] = useState(null);
+      const [box, setBox] = useState(null);
+      const triggerRef = useRef(null);
+      const popRef = useRef(null);
+      const searchRef = useRef(null);
+      const flashTimer = useRef(null);
+
+      useEffect(() => {
+        void store.ensureLoaded();
+        return () => { if (flashTimer.current !== null) clearTimeout(flashTimer.current) };
+      }, []);
+
+      // A session switch closes the panel; the draft it targeted is gone.
+      useEffect(() => { setOpen(false); setFlash(null) }, [sessionId]);
+
+      const close = (returnFocus) => {
+        setOpen(false);
+        setQuery('');
+        setTag(null);
+        setFlash(null);
+        if (returnFocus) triggerRef.current?.focus();
+      };
+
+      useEffect(() => {
+        if (!open) return undefined;
+        const place = () => {
+          const el = triggerRef.current;
+          if (el === null) return;
+          const r = el.getBoundingClientRect();
+          const width = Math.min(360, window.innerWidth - 24);
+          const left = Math.min(Math.max(12, r.left), window.innerWidth - width - 12);
+          // Anchor to the whole composer card, not the toolbar row: the panel
+          // floats above the card so it never covers the draft being edited.
+          const card = el.closest('[data-composer-card]');
+          const topEdge = card !== null ? card.getBoundingClientRect().top : r.top;
+          const above = topEdge - 20;
+          if (above >= 220) {
+            setBox({ left, width, bottom: window.innerHeight - topEdge + 8, maxHeight: Math.min(440, above) });
+          } else {
+            setBox({ left, width, top: r.bottom + 8, maxHeight: Math.max(160, window.innerHeight - r.bottom - 20) });
+          }
+        };
+        place();
+        const onKey = (event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            close(true);
+          }
+        };
+        const onDown = (event) => {
+          if (popRef.current?.contains(event.target) || triggerRef.current?.contains(event.target)) return;
+          close(false);
+        };
+        document.addEventListener('keydown', onKey, true);
+        document.addEventListener('pointerdown', onDown, true);
+        window.addEventListener('resize', place);
+        window.addEventListener('scroll', place, true);
+        // The slot mounts the panel one commit after `open` flips, so focus
+        // the search field once the node exists.
+        const focusFrame = requestAnimationFrame(() => { searchRef.current?.focus() });
+        return () => {
+          cancelAnimationFrame(focusFrame);
+          document.removeEventListener('keydown', onKey, true);
+          document.removeEventListener('pointerdown', onDown, true);
+          window.removeEventListener('resize', place);
+          window.removeEventListener('scroll', place, true);
+        };
+      }, [open]);
+
+      const insert = (entry) => {
+        if (inputActions === undefined) return;
+        if (phase !== 'plain') {
+          setFlash({ id: entry.id, state: 'busy' });
+        } else {
+          const span = inputActions.captureInsertion();
+          let text = entry.content;
+          // Appending at the end of a non-empty draft reads better on its own
+          // line — but never after a leading `/` command token, which must
+          // stay a single line. A mid-text caret insertion stays verbatim.
+          const atEnd = span.start === span.end && span.start >= draft.length;
+          if (occurrences.length === 0 && atEnd && draft !== ''
+            && !/\n$/.test(draft) && !/^\s*\/\S/.test(draft)) text = `\n${text}`;
+          const ok = inputActions.insertText(text, span);
+          setFlash({ id: entry.id, state: ok ? 'ok' : 'fail' });
+        }
+        if (flashTimer.current !== null) clearTimeout(flashTimer.current);
+        flashTimer.current = setTimeout(() => { setFlash(null); flashTimer.current = null }, 1400);
+      };
+
+      const library = snapshot.library;
+      const allTags = [...new Set(library.flatMap(entry => tagsOf(entry)))];
+      const activeTag = tag !== null && allTags.includes(tag) ? tag : null;
+      const q = query.trim().toLowerCase();
+      const items = library.filter(entry => (activeTag === null || tagsOf(entry).includes(activeTag))
+        && (q === '' || entry.title.toLowerCase().includes(q) || entry.content.toLowerCase().includes(q)
+          || tagsOf(entry).some(value => value.toLowerCase().includes(q))));
+
+      const trigger = h('button', {
+        ref: triggerRef, type: 'button', className: 'dps-fab',
+        'aria-label': t('pickerOpen'), title: t('pickerOpen'),
+        'aria-haspopup': 'dialog', 'aria-expanded': open,
+        // Keep the composer's caret: the insertion lands where the user left it.
+        onMouseDown: (event) => { event.preventDefault() },
+        onClick: () => { if (open) close(true); else setOpen(true) },
+      }, h(BookmarkGlyph, { size: 15 }));
+
+      if (!open || box === null || typeof document === 'undefined') return trigger;
+
+      let body;
+      if (!snapshot.loaded) {
+        body = snapshot.status === 'error'
+          ? h('p', { className: 'dps-pop-empty', role: 'alert' },
+            t('libraryLoadFailed'), ' ',
+            h('button', { type: 'button', className: 'dps-btn', onClick: () => { void store.retry() } }, t('retry')))
+          : h('p', { className: 'dps-pop-empty' }, t('loading'));
+      } else if (library.length === 0) {
+        body = h('p', { className: 'dps-pop-empty' }, t('libraryEmpty'));
+      } else if (items.length === 0) {
+        body = h('p', { className: 'dps-pop-empty' }, q !== '' || activeTag !== null ? t('pickerNoMatch') : t('libraryEmpty'));
+      } else {
+        body = h('ul', { className: 'dps-pop-list' }, items.map(entry => h('li', { key: entry.id },
+          h('button', {
+            type: 'button', className: 'dps-pop-item',
+            'aria-label': t('insertAria', { title: entry.title }),
+            onClick: () => { insert(entry) },
+          },
+            h('span', { className: 'dps-pop-item-head' },
+              h('span', { className: 'dps-pop-item-title' }, entry.title),
+              flash !== null && flash.id === entry.id
+                ? h('span', {
+                  className: flash.state === 'ok' ? 'dps-pop-flash' : 'dps-pop-flash dps-pop-flash-bad',
+                  role: 'status',
+                }, flash.state === 'ok' ? t('inserted') : flash.state === 'busy' ? t('pickerBusy') : t('insertFailed'))
+                : null),
+            tagsOf(entry).length > 0
+              ? h('span', { className: 'dps-tags' }, tagsOf(entry).map(value => h('span', { key: value, className: 'dps-tag' }, value)))
+              : null,
+            h('span', { className: 'dps-pop-item-text' }, entry.content)))));
+      }
+
+      const panel = h('div', {
+        ref: popRef, className: 'dps-pop', role: 'dialog', 'aria-label': t('pickerTitle'),
+        style: {
+          left: box.left, width: box.width, maxHeight: box.maxHeight,
+          ...(box.bottom !== undefined ? { bottom: box.bottom } : { top: box.top }),
+        },
+      },
+        h('div', { className: 'dps-pop-head' },
+          h('p', { className: 'dps-pop-title' }, h(BookmarkGlyph, { size: 14 }), t('pickerTitle')),
+          h('button', {
+            type: 'button', className: 'dps-iconbtn', 'aria-label': t('close'),
+            onClick: () => { close(true) },
+          }, h(CloseGlyph))),
+        h('p', { className: 'dps-pop-hint' }, t('pickerHint')),
+        h('input', {
+          ref: searchRef, className: 'dps-pop-search', type: 'text',
+          value: query, placeholder: t('pickerSearch'), autoComplete: 'off',
+          'aria-label': t('pickerSearch'),
+          onChange: (event) => { setQuery(event.target.value) },
+        }),
+        allTags.length > 0
+          ? h('div', { className: 'dps-pop-tags', role: 'group', 'aria-label': t('tags') },
+            h('button', {
+              type: 'button', className: 'dps-filter-btn', 'aria-pressed': activeTag === null,
+              onClick: () => { setTag(null) },
+            }, t('allTags')),
+            allTags.map(value => h('button', {
+              key: value, type: 'button', className: 'dps-filter-btn', 'aria-pressed': activeTag === value,
+              onClick: () => { setTag(value) },
+            }, value)))
+          : null,
+        body);
+
+      return h(Fragment, null, trigger,
+        ReactDOM?.createPortal ? ReactDOM.createPortal(panel, document.body) : panel);
+    }
+
     function PromptLibraryPage(props) {
       const { t } = props;
       const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot);
@@ -828,6 +1359,7 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
       const [deleting, setDeleting] = useState(null);
       const [copiedId, setCopiedId] = useState(null);
       const [copyFailedId, setCopyFailedId] = useState(null);
+      const [activeTag, setActiveTag] = useState(null);
       const [status, setStatus] = useState('');
       const copyTimer = useRef(null);
       const newRef = useRef(null);
@@ -835,7 +1367,8 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
       const pendingFocus = useRef(null);
 
       useEffect(() => {
-        void store.ensureLoaded().then(() => store.refresh());
+        if (store.getSnapshot().loaded) void store.refresh();
+        else void store.ensureLoaded();
         const onVisibility = () => {
           if (document.visibilityState === 'visible') void store.refresh();
         };
@@ -852,8 +1385,10 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
         const target = pendingFocus.current;
         if (target === null) return;
         pendingFocus.current = null;
-        const card = listRef.current?.querySelector(`[data-prompt-id="${target.id}"]`);
-        const fallback = card?.querySelector('button') ?? newRef.current?.querySelector('button');
+        const card = target.id === undefined
+          ? null
+          : listRef.current?.querySelector(`[data-prompt-id="${target.id}"]`);
+        const fallback = card?.querySelector('button') ?? newRef.current;
         fallback?.focus();
       }, [snapshot.library]);
 
@@ -861,11 +1396,17 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
         setEditor(null);
         if (outcome === 'saved') setStatus(t('savedStatus'));
       };
-      const closeDeleting = (outcome) => {
-        const item = deleting;
-        const index = snapshot.library.findIndex(entry => entry.id === item?.id);
-        const next = snapshot.library[index + 1] ?? snapshot.library[index - 1];
+      // The focus target is captured before the mutation, from the visible
+      // (possibly tag-filtered) list; Cancel keeps focus where the dialog
+      // restores it.
+      const openDeleting = (entry) => {
+        const index = visible.findIndex(item => item.id === entry.id);
+        const next = visible[index + 1] ?? visible[index - 1];
         pendingFocus.current = { id: next?.id };
+        setDeleting(entry);
+      };
+      const closeDeleting = (outcome) => {
+        if (outcome !== 'deleted') pendingFocus.current = null;
         setDeleting(null);
         if (outcome === 'deleted') setStatus(t('deletedStatus'));
       };
@@ -889,6 +1430,17 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
         }, 1800);
       };
 
+      // A stale filter (its tag was deleted or renamed away) falls back to All
+      // and is cleared, so it cannot silently reactivate later.
+      const allTags = [...new Set(snapshot.library.flatMap(entry => tagsOf(entry)))];
+      const filterTag = activeTag !== null && allTags.includes(activeTag) ? activeTag : null;
+      useEffect(() => {
+        if (activeTag !== null && !allTags.includes(activeTag)) setActiveTag(null);
+      }, [activeTag, snapshot.library]);
+      const visible = filterTag === null
+        ? snapshot.library
+        : snapshot.library.filter(entry => tagsOf(entry).includes(filterTag));
+
       let body;
       if (!snapshot.loaded) {
         if (snapshot.status === 'error') {
@@ -907,28 +1459,55 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
             onClick: () => { setEditor({ item: undefined }) },
           }, t('newPrompt')));
       } else {
-        body = h('ul', { className: 'dps-list', ref: listRef }, snapshot.library.map(entry => h('li', {
-          key: entry.id, className: 'dps-card', 'data-prompt-id': entry.id,
-        },
-          h('div', { className: 'dps-card-head' },
-            h('h2', { className: 'dps-card-title' }, entry.title),
-            h('div', { className: 'dps-card-actions' },
+        body = h(Fragment, null,
+          allTags.length > 0
+            ? h('div', { className: 'dps-filter', role: 'group', 'aria-label': t('tags') },
               h('button', {
-                type: 'button', className: 'dps-btn dps-btn-ghost',
-                'aria-label': t('confirmCopy', { title: entry.title }),
-                onClick: () => { void onCopy(entry) },
-              }, copiedId === entry.id ? t('copied') : copyFailedId === entry.id ? t('copyFailed') : t('copy')),
-              h('button', {
-                type: 'button', className: 'dps-btn dps-btn-ghost',
-                'aria-label': t('confirmEdit', { title: entry.title }),
-                onClick: () => { setEditor({ item: entry }) },
-              }, t('edit')),
-              h('button', {
-                type: 'button', className: 'dps-btn dps-btn-ghost dps-btn-danger',
-                'aria-label': t('confirmDelete', { title: entry.title }),
-                onClick: () => { setDeleting(entry) },
-              }, t('delete')))),
-          h('p', { className: 'dps-card-content' }, entry.content))));
+                type: 'button', className: 'dps-filter-btn',
+                'aria-pressed': filterTag === null,
+                onClick: () => { setActiveTag(null) },
+              }, t('allTags')),
+              allTags.map(tag => h('button', {
+                key: tag, type: 'button', className: 'dps-filter-btn',
+                'aria-pressed': filterTag === tag,
+                onClick: () => { setActiveTag(tag) },
+              }, tag)))
+            : null,
+          visible.length === 0
+            ? h('div', { className: 'dps-empty' },
+              h('p', { className: 'dps-empty-body' }, t('noTagMatches')))
+            : h('ul', { className: 'dps-list', ref: listRef }, visible.map(entry => h('li', {
+              key: entry.id, className: 'dps-card', 'data-prompt-id': entry.id,
+            },
+              h('div', { className: 'dps-card-head' },
+                h('button', {
+                  type: 'button', className: 'dps-title-btn',
+                  'aria-label': t('copyTitle', { title: entry.title }),
+                  title: t('clickTitleToCopy'),
+                  onClick: () => { void onCopy(entry) },
+                },
+                  h('span', null, entry.title),
+                  copiedId === entry.id ? h('span', { className: 'dps-tag' }, t('copied')) : h(CopyGlyph)),
+                h('div', { className: 'dps-card-actions' },
+                  h('button', {
+                    type: 'button', className: 'dps-btn dps-btn-ghost',
+                    'aria-label': t('confirmCopy', { title: entry.title }),
+                    onClick: () => { void onCopy(entry) },
+                  }, copiedId === entry.id ? t('copied') : copyFailedId === entry.id ? t('copyFailed') : t('copy')),
+                  h('button', {
+                    type: 'button', className: 'dps-btn dps-btn-ghost',
+                    'aria-label': t('confirmEdit', { title: entry.title }),
+                    onClick: () => { setEditor({ item: entry }) },
+                  }, t('edit')),
+                  h('button', {
+                    type: 'button', className: 'dps-btn dps-btn-ghost dps-btn-danger',
+                    'aria-label': t('confirmDelete', { title: entry.title }),
+                    onClick: () => { openDeleting(entry) },
+                  }, t('delete')))),
+              tagsOf(entry).length > 0
+                ? h('div', { className: 'dps-tags' }, tagsOf(entry).map(tag => h('span', { key: tag, className: 'dps-tag' }, tag)))
+                : null,
+              h('p', { className: 'dps-card-content' }, entry.content)))));
       }
 
       return h('div', { className: 'dps-page' },
@@ -974,6 +1553,22 @@ html[data-platform="darwin"] .dps-page-head{padding-top:calc(28px + var(--dsh-fr
         order: 30,
         locale: NS,
       }, NewSessionPromptBar));
+
+      ctx.slots.inject('conversation.hero.options', () => ctx.slots.register({
+        name: 'conversation.hero.options',
+        id: 'prompt-shelf-restore',
+        order: 30,
+        locale: NS,
+      }, HeroRestoreControl));
+
+      // The floating picker lives in the composer tool row of every Session
+      // (new or ongoing), beside the shipped + control.
+      ctx.slots.inject('conversation.input.left', () => ctx.slots.register({
+        name: 'conversation.input.left',
+        id: 'prompt-shelf-insert',
+        order: 10,
+        locale: NS,
+      }, PromptInsertPicker));
 
       ctx.slots.inject('main', () => ctx.slots.register({
         name: 'main',

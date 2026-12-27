@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "项目 Prompt 与 Prompt 仓库",
-    "description": "为每个工作区保存一个默认 Prompt，在新对话开始时自动填入输入框，并在侧边栏顶部的「Prompt 仓库」中管理可复用的 Prompt。在新对话输入框上方点击「项目 Prompt」即可设置当前工作区的 Prompt。数据仅保存在本机 ~/.dsh/prompt-shelf/state.json。"
+    "description": "输入框工具栏新增悬浮 Prompt 图标：打开小窗即可浏览、搜索、按标签筛选仓库，点击 Prompt 直接插入当前对话输入框。每个工作区可保存默认 Prompt 并开启自动填入（新对话自动带上）；项目 Prompt 栏默认隐藏，可在新对话主页右上角一键恢复显示。仓库支持点标题复制与标签管理。数据仅保存在本机 ~/.dsh/prompt-shelf/state.json。"
   }
 }

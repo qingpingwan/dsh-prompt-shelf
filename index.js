@@ -12,6 +12,8 @@ export const inject = ['connection']
 
 const MAX_TEXT_CHARS = 200_000
 const MAX_LIBRARY_ITEMS = 1_000
+const MAX_TAGS = 12
+const MAX_TAG_CHARS = 40
 const ROUTE_PATH = '/api/prompt-shelf/state'
 
 function resolveStateFile() {
@@ -23,7 +25,30 @@ function resolveStateFile() {
 }
 
 function emptyState() {
-  return { version: 1, workspacePrompts: {}, library: [] }
+  return { version: 1, workspacePrompts: {}, workspacePrefs: {}, library: [] }
+}
+
+function normalizePrefs(raw) {
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return undefined
+  const prefs = {}
+  if (typeof raw.autoFill === 'boolean') prefs.autoFill = raw.autoFill
+  if (typeof raw.hidden === 'boolean') prefs.hidden = raw.hidden
+  return Object.keys(prefs).length === 0 ? undefined : prefs
+}
+
+function cleanTags(raw) {
+  if (!Array.isArray(raw)) return []
+  const tags = []
+  const seen = new Set()
+  for (const entry of raw) {
+    if (tags.length >= MAX_TAGS) break
+    if (typeof entry !== 'string') continue
+    const tag = entry.trim().slice(0, MAX_TAG_CHARS)
+    if (tag === '' || seen.has(tag)) continue
+    seen.add(tag)
+    tags.push(tag)
+  }
+  return tags
 }
 
 function cleanText(value, allowEmpty) {
@@ -43,6 +68,13 @@ function normalizeState(raw) {
       if (text !== undefined) state.workspacePrompts[workspaceId] = text
     }
   }
+  if (raw.workspacePrefs !== null && typeof raw.workspacePrefs === 'object' && !Array.isArray(raw.workspacePrefs)) {
+    for (const [workspaceId, prefs] of Object.entries(raw.workspacePrefs)) {
+      if (workspaceId.trim() === '') continue
+      const cleaned = normalizePrefs(prefs)
+      if (cleaned !== undefined) state.workspacePrefs[workspaceId] = cleaned
+    }
+  }
   if (Array.isArray(raw.library)) {
     const seen = new Set()
     for (const item of raw.library.slice(0, MAX_LIBRARY_ITEMS)) {
@@ -58,6 +90,7 @@ function normalizeState(raw) {
         id: id.slice(0, 200),
         title: title.trim().slice(0, 500),
         content,
+        tags: cleanTags(item.tags),
         createdAt: typeof item.createdAt === 'string' ? item.createdAt : now,
         updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : now,
       })
@@ -77,7 +110,11 @@ function jsonResponse(value, status = 200) {
 }
 
 function publicState(state) {
-  return { workspacePrompts: { ...state.workspacePrompts }, library: state.library.map(item => ({ ...item })) }
+  return {
+    workspacePrompts: { ...state.workspacePrompts },
+    workspacePrefs: structuredClone(state.workspacePrefs),
+    library: state.library.map(item => ({ ...item, tags: [...(item.tags ?? [])] })),
+  }
 }
 
 function validationError(message, code) {
@@ -178,6 +215,20 @@ export function apply(ctx) {
         else next.workspacePrompts[workspaceId] = prompt
         return commit(next)
       }
+      if (action === 'set-workspace-prefs') {
+        const workspaceId = typeof body.workspaceId === 'string' ? body.workspaceId.trim() : ''
+        if (workspaceId === '' || workspaceId.length > 500) return validationError('workspaceId is required', 'workspace-required')
+        if (body.autoFill !== undefined && typeof body.autoFill !== 'boolean') return validationError('autoFill must be a boolean', 'invalid-prefs')
+        if (body.hidden !== undefined && typeof body.hidden !== 'boolean') return validationError('hidden must be a boolean', 'invalid-prefs')
+        const next = structuredClone(current)
+        const prefs = { ...(next.workspacePrefs[workspaceId] ?? {}) }
+        if (body.autoFill !== undefined) prefs.autoFill = body.autoFill
+        if (body.hidden !== undefined) prefs.hidden = body.hidden
+        const cleaned = normalizePrefs(prefs)
+        if (cleaned === undefined) delete next.workspacePrefs[workspaceId]
+        else next.workspacePrefs[workspaceId] = cleaned
+        return commit(next)
+      }
       if (action === 'add-prompt') {
         const title = cleanText(body.title, false)
         const content = cleanText(body.content, false)
@@ -185,7 +236,7 @@ export function apply(ctx) {
         if (current.library.length >= MAX_LIBRARY_ITEMS) return validationError('the prompt library is full', 'library-full')
         const next = structuredClone(current)
         const now = new Date().toISOString()
-        next.library.push({ id: randomUUID(), title: title.trim().slice(0, 500), content, createdAt: now, updatedAt: now })
+        next.library.push({ id: randomUUID(), title: title.trim().slice(0, 500), content, tags: cleanTags(body.tags), createdAt: now, updatedAt: now })
         return commit(next)
       }
       if (action === 'update-prompt') {
@@ -198,6 +249,7 @@ export function apply(ctx) {
         if (item === undefined) return validationError('prompt not found', 'not-found')
         item.title = title.trim().slice(0, 500)
         item.content = content
+        if (body.tags !== undefined) item.tags = cleanTags(body.tags)
         item.updatedAt = new Date().toISOString()
         return commit(next)
       }

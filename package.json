@@ -1,6 +1,6 @@
 {
   "name": "prompt-shelf",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "Per-workspace default prompts and a reusable prompt library.",
@@ -19,7 +19,7 @@
     "workspace"
   ],
   "engines": {
-    "dsh": ">=0.2.2-rc.1 <0.3.0-0"
+    "dsh": "*"
   },
   "exports": {
     ".": "./index.js",
@@ -44,7 +44,8 @@
       "inject": [
         "@deepseek-ai/dsh-client-ui-conversation",
         "@deepseek-ai/dsh-client-ui-sidebar",
-        "@deepseek-ai/dsh-client-ui-layout"
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-workspace"
       ]
     }
   }
